@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#151e47" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>rushGuy!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Live FPS Counter -->
+    <div id="fps-counter" class="fps-counter mono hidden">60 FPS</div>
+
+    <!-- Live Achievement Unlock Toast -->
+    <div id="achievement-toast" class="achievement-toast hidden">
+      <div class="ach-toast-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      </div>
+      <div class="ach-toast-text">
+        <span class="ach-toast-kicker">Achievement Terbuka</span>
+        <strong id="ach-toast-title">Langkah Pertama</strong>
+      </div>
+    </div>
+
+    <!-- Main Menu — Bright Royal-Blue Arcade Lobby HUD -->
+    <section id="screen-menu" class="screen active">
+      <div class="home-hud">
+        <!-- Full-Width Vivid Royal-Blue Arcade Top Bar -->
+        <header class="sg-topbar pointer-auto">
+          <!-- Left: Player Nameplate -->
+          <button id="btn-open-profile" type="button" class="profile-plate">
+            <div id="profile-avatar-dot" class="profile-avatar"></div>
+            <div class="profile-info">
+              <div class="profile-name-row">
+                <strong id="profile-name-display" class="profile-name-display">Runner</strong>
+                <span id="profile-title-badge" class="profile-title-pill">Pelari Baru</span>
+              </div>
+              <div class="profile-status">
+                <span id="server-status-dot" class="status-dot"></span>
+                <span id="server-status-text">Menghubungkan</span>
+              </div>
+            </div>
+            <svg class="profile-edit-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          </button>
+
+          <!-- Center: Pure Simple Playful rushGuy! Wordmark -->
+          <div class="home-brand" aria-label="rushGuy!">
+            <span class="rushguy-logo">rush<span class="rushguy-logo-accent">Guy!</span></span>
+          </div>
+
+          <!-- Right: Currency Capsules + Compact Daily Bonus + Utility Buttons -->
+          <div class="utility-rail">
+            <button id="btn-claim-daily" type="button" class="daily-pill-btn" title="Klaim bonus harian +100 Poin">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+              <span>+100 Poin</span>
+            </button>
+            <div id="menu-currency-bar" class="currency-group" title="Kumpulkan Poin untuk membuka Jejak Futuristik">
+              <div class="currency-pill currency-points">
+                <svg class="currency-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b"/><circle cx="12" cy="12" r="6.5" fill="#fde047"/></svg>
+                <span id="menu-points-val" class="mono">250</span>
+              </div>
+              <div class="currency-pill currency-crowns">
+                <svg class="currency-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18Z" fill="#f59e0b"/></svg>
+                <span id="menu-crowns-val" class="mono">0</span>
+              </div>
+            </div>
+            <button id="btn-menu-mute" class="icon-plate-btn btn-sq-blue" aria-label="Toggle audio" title="Audio"></button>
+            <button id="btn-menu-settings" class="icon-plate-btn btn-sq-blue" aria-label="Pengaturan" title="Pengaturan">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button id="btn-menu-fullscreen" class="icon-plate-btn btn-sq-blue" aria-label="Layar penuh" title="Layar penuh">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Home Stage Perimeter (Bigger Left Dock + Center Stage Controls + Right Features & Play) -->
+        <div class="home-body">
+          <nav class="sg-left-dock pointer-auto" aria-label="Menu utama">
+            <button id="btn-open-wardrobe" type="button" class="sg-dock-btn dock-sky">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"/></svg>
+              <span class="dock-label">Customize</span>
+            </button>
+
+            <button id="btn-open-trails" type="button" class="sg-dock-btn dock-purple">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span class="dock-label">Toko Jejak</span>
+            </button>
+
+            <button id="btn-open-party" type="button" class="sg-dock-btn dock-emerald">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span class="dock-label">Multiplayer</span>
+            </button>
+
+            <button id="btn-menu-achievements" type="button" class="sg-dock-btn dock-amber">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <span class="dock-label">Prestasi</span>
+            </button>
+          </nav>
+
+          <!-- Bottom-Center Compact Stage Controls (Compact Theme Dropdown + Pose + 10 Arena) -->
+          <div class="home-stage-controls pointer-auto">
+            <div class="theme-dropdown-wrap">
+              <div id="theme-popover" class="theme-popover hidden" role="menu" aria-label="Pilih tema latar 3D">
+                <button type="button" class="theme-opt-btn active" data-home-theme="cyber" role="menuitem">
+                  <span class="theme-dot dot-cyber"></span>
+                  <span>Kota Siber</span>
+                </button>
+                <button type="button" class="theme-opt-btn" data-home-theme="urban" role="menuitem">
+                  <span class="theme-dot dot-urban"></span>
+                  <span>Metropolis</span>
+                </button>
+                <button type="button" class="theme-opt-btn" data-home-theme="stadium" role="menuitem">
+                  <span class="theme-dot dot-stadium"></span>
+                  <span>Stadion</span>
+                </button>
+              </div>
+              <button id="btn-theme-toggle" type="button" class="stage-chip-btn" aria-expanded="false" title="Ganti tema latar 3D">
+                <span id="theme-active-dot" class="theme-dot dot-cyber"></span>
+                <span id="theme-active-label">Kota Siber</span>
+                <svg class="chip-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+              </button>
+            </div>
+            <button id="btn-home-emote" type="button" class="stage-chip-btn" title="Putar dan berpose">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              <span>Pose</span>
+            </button>
+            <button id="btn-home-arenas" type="button" class="stage-chip-btn" title="Lihat daftar 10 arena">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+              <span>10 Arena</span>
+            </button>
+          </div>
+
+          <!-- Right Side: Clean Play Cluster -->
+          <div class="home-right-col pointer-auto">
+            <div class="play-cluster">
+              <div id="menu-error" class="toast-error hidden"></div>
+
+              <!-- Temporary Session Resume Card -->
+              <div id="resume-session-card" class="resume-card hidden">
+                <div class="resume-meta">
+                  <span class="resume-kicker">Sesi tersimpan sementara</span>
+                  <strong id="resume-session-info">Sky Dash · CP 1 · 01:45</strong>
+                </div>
+                <div class="resume-actions">
+                  <button id="btn-resume-solo" class="btn btn-emerald btn-sm">Lanjut</button>
+                  <button id="btn-discard-solo" class="btn btn-red btn-sm" title="Hapus sesi">Hapus</button>
+                </div>
+              </div>
+
+              <!-- Mode Selector Popover -->
+              <div id="mode-popover" class="mode-popover hidden">
+                <button class="mode-option active" data-mode="quickplay">
+                  <div class="mode-opt-badge badge-blue">10</div>
+                  <div class="mode-opt-text">
+                    <strong>Quick Play</strong>
+                    <small>1–5 Ronde · 10 Arena Online + Bot</small>
+                  </div>
+                  <span class="mode-check"></span>
+                </button>
+                <div class="mode-solo-row">
+                  <button class="mode-option" data-mode="solo" style="flex: 1;">
+                    <div class="mode-opt-badge badge-green">1R</div>
+                    <div class="mode-opt-text">
+                      <strong>Latihan Solo</strong>
+                      <small id="solo-option-map-sub">Arena: Sky Dash · Offline</small>
+                    </div>
+                    <span class="mode-check"></span>
+                  </button>
+                  <button id="btn-pick-solo-map" type="button" class="btn btn-secondary btn-sm solo-map-pick-btn">Ganti Arena</button>
+                </div>
+              </div>
+
+              <div class="play-row">
+                <button id="btn-mode-selector" class="mode-selector-btn" aria-expanded="false">
+                  <div class="mode-selector-meta">
+                    <span class="mode-kicker">Mode</span>
+                    <strong id="selected-mode-title">Quick Play</strong>
+                    <small id="selected-mode-sub">10 Arena · Online + Bot</small>
+                  </div>
+                  <svg class="mode-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+                </button>
+
+                <button id="btn-play-main" class="play-cta-btn">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                  <span>Main</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Customize & Futuristic Trail Shop Screen (Stumble Guys 3-Column Arcade Layout) -->
+    <section id="screen-wardrobe" class="screen hidden">
+      <div class="customize-shell">
+        <!-- Full-Width Royal-Blue Top Header -->
+        <header class="customize-topbar pointer-auto">
+          <div class="customize-topbar-left">
+            <button id="btn-wardrobe-back" type="button" class="btn btn-red btn-back-arcade">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Kembali</span>
+            </button>
+          </div>
+
+          <h2 id="customize-header-title" class="customize-title">Customize</h2>
+
+          <div class="customize-topbar-right">
+            <div class="currency-pill currency-points" title="Saldo Poin untuk membuka Jejak Futuristik">
+              <svg class="currency-icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b"/><circle cx="12" cy="12" r="7" fill="#fde047"/><path d="M12 7.5 13.4 10.6 16.7 11 14.2 13.2 14.9 16.5 12 14.8 9.1 16.5 9.8 13.2 7.3 11 10.6 10.6Z" fill="#b45309"/></svg>
+              <span id="wardrobe-points-val" class="mono">250</span>
+            </div>
+            <div class="currency-pill currency-crowns">
+              <svg class="currency-icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span id="wardrobe-crowns-val" class="mono">0</span>
+            </div>
+            <button id="btn-randomize" type="button" class="btn btn-amber btn-sm" title="Acak kostum">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+              Acak
+            </button>
+          </div>
+        </header>
+
+        <!-- 3-Column Body: Left Category Rail | Center 3D Stage | Right Royal-Blue Locker Grid -->
+        <div class="customize-stage">
+          <nav class="customize-rail pointer-auto" role="tablist" aria-label="Kategori Customize">
+            <button type="button" class="tab-btn active" data-tab="presets">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+              <span>Set</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="hat">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15h20"/><path d="M4 15a8 8 0 0 1 16 0"/><path d="M12 7V4"/></svg>
+              <span>Kepala</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="face">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="7" height="5" rx="2"/><rect x="14" y="9" width="7" height="5" rx="2"/><path d="M10 11h4"/></svg>
+              <span>Wajah</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="hand">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 12.5-8 8a2.1 2.1 0 0 1-3-3l8-8"/><path d="m16 16 6-6-4-4-6 6"/></svg>
+              <span>Tangan</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="back">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+              <span>Punggung</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="colors">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.7 1.7-1.5 0-.4-.2-.7-.4-1-.3-.3-.4-.7-.4-1 0-.9.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-5-4.5-9-10-9Z"/></svg>
+              <span>Warna</span>
+            </button>
+            <button type="button" class="tab-btn tab-trail-shop" data-tab="trail">
+              <span class="tab-coin-dot" aria-hidden="true"></span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Jejak</span>
+            </button>
+          </nav>
+
+          <div class="customize-center-stage">
+            <div id="wardrobe-preview-bar" class="wardrobe-preview-bar pointer-auto">
+              <div class="preview-item-meta">
+                <div class="preview-title-row">
+                  <span id="wardrobe-selected-rarity" class="rarity-pill rarity-common">Umum</span>
+                  <strong id="wardrobe-selected-name">Pelari Dasar</strong>
+                </div>
+                <small id="wardrobe-selected-sub">Semua kostum gratis dan langsung dipakai</small>
+              </div>
+              <button id="btn-wardrobe-action" type="button" class="btn btn-emerald btn-sm" disabled>Terpasang</button>
+            </div>
+          </div>
+
+          <aside class="customize-locker-panel pointer-auto">
+            <div class="locker-panel-head">
+              <strong id="wardrobe-tab-title">Set Karakter</strong>
+              <span id="wardrobe-tab-count" class="locker-count-pill mono">14 Gratis</span>
+            </div>
+
+            <div id="wardrobe-content" class="wardrobe-content"></div>
+
+            <div class="wardrobe-footer">
+              <button id="btn-wardrobe-save" class="btn btn-emerald btn-lg" style="width: 100%;">Selesai</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Playable 3D Waiting Lobby -->
+    <section id="screen-lobby" class="screen hidden">
+      <!-- Top Plaza Control Bar (lets players roam 3D Waiting Plaza freely!) -->
+      <div class="lobby-top-bar pointer-auto">
+        <button id="btn-toggle-lobby-panel" type="button" class="btn btn-dark-plate btn-sm">Sembunyikan Panel</button>
+        <div class="lobby-plaza-pill">
+          <span class="plaza-live-dot"></span>
+          <span>Ruang Tunggu 3D</span>
+          <strong id="lobby-top-code" class="mono">#-----</strong>
+          <span id="lobby-top-count" class="mono">1/12</span>
+        </div>
+        <div class="lobby-plaza-hint">WASD + Space + Shift untuk bermain · Tombol 1–6 Emote</div>
+        <button id="btn-lobby-top-start" type="button" class="btn btn-primary btn-sm hidden">Mulai Match</button>
+      </div>
+
+      <div id="lobby-card" class="lobby-card">
+        <div class="lobby-header">
+          <div>
+            <div class="field-label" id="lobby-mode-label">Room Privat · Lobby Plaza</div>
+            <div class="lobby-code-row">
+              <span id="lobby-room-code" class="room-code-badge mono">------</span>
+              <button id="btn-copy-code" class="btn btn-secondary btn-sm">Kode</button>
+              <button id="btn-copy-invite" class="btn btn-emerald btn-sm">Link Undang</button>
+            </div>
+          </div>
+          <div class="lobby-header-actions">
+            <button id="btn-lobby-wardrobe" class="btn btn-amber btn-sm">Kostum</button>
+            <button id="btn-leave-lobby" class="btn btn-quiet btn-sm">Keluar</button>
+          </div>
+        </div>
+
+        <div id="lobby-lan-hint" class="lobby-lan-hint mono"></div>
+
+        <div id="lobby-quickplay-banner" class="quickplay-banner hidden">
+          <span class="pulse-dot"></span>
+          <span>Menunggu pemain... bot masuk dalam <strong id="quickplay-timer" class="mono">10</strong>d</span>
+        </div>
+
+        <!-- Host Match Playlist Config (1-5 Rounds + Random/Custom from 10 Games) -->
+        <div class="lobby-playlist-panel">
+          <div class="lobby-duration-header">
+            <span>Ronde & Pilihan Arena (10 Game)</span>
+            <button id="btn-open-map-picker" type="button" class="link-action-btn">Lihat 10 Arena</button>
+          </div>
+          <div class="lobby-playlist-controls">
+            <div class="round-count-group" role="group" aria-label="Jumlah ronde">
+              <button type="button" class="round-count-btn" data-round-count="1">1R</button>
+              <button type="button" class="round-count-btn" data-round-count="2">2R</button>
+              <button type="button" class="round-count-btn active" data-round-count="3">3R</button>
+              <button type="button" class="round-count-btn" data-round-count="4">4R</button>
+              <button type="button" class="round-count-btn" data-round-count="5">5R</button>
+            </div>
+            <div class="segmented-group lobby-mode-toggle">
+              <button type="button" id="btn-map-mode-random" class="seg-btn active">Acak</button>
+              <button type="button" id="btn-map-mode-custom" class="seg-btn">Pilih</button>
+            </div>
+          </div>
+          <div id="lobby-playlist-chips" class="playlist-chips"></div>
+
+          <!-- Private Room Bot Toggle (Host selectable!) -->
+          <div id="lobby-bot-row" class="lobby-bot-row">
+            <div class="lobby-bot-meta">
+              <span>Pemain Bot (AI)</span>
+              <small id="lobby-bot-hint">Isi slot kosong dengan bot</small>
+            </div>
+            <div class="segmented-group lobby-mode-toggle">
+              <button type="button" id="btn-lobby-bot-on" class="seg-btn active">Pakai Bot</button>
+              <button type="button" id="btn-lobby-bot-off" class="seg-btn">Tanpa Bot</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="lobby-duration-panel" class="lobby-duration-panel">
+          <div class="lobby-duration-header">
+            <span>Durasi ronde</span>
+            <small id="lobby-duration-hint">Host dapat menyesuaikan</small>
+          </div>
+          <div class="lobby-duration-grid">
+            <div class="duration-control">
+              <span class="duration-label">Balapan</span>
+              <div class="duration-stepper">
+                <button id="btn-r1-minus" class="step-btn" type="button" aria-label="Kurangi durasi Balapan">−</button>
+                <strong id="lobby-r1-val" class="mono">150d</strong>
+                <button id="btn-r1-plus" class="step-btn" type="button" aria-label="Tambah durasi Balapan">+</button>
+              </div>
+            </div>
+            <div class="duration-control">
+              <span class="duration-label">Survival</span>
+              <div class="duration-stepper">
+                <button id="btn-r2-minus" class="step-btn" type="button" aria-label="Kurangi durasi Survival">−</button>
+                <strong id="lobby-r2-val" class="mono">120d</strong>
+                <button id="btn-r2-plus" class="step-btn" type="button" aria-label="Tambah durasi Survival">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-players-header">
+          <span>Pemain di room</span>
+          <span id="lobby-player-count" class="mono">0 / 12</span>
+        </div>
+        <div id="lobby-player-list" class="lobby-player-list"></div>
+
+        <!-- Live Lobby Chat -->
+        <div class="lobby-chat-box">
+          <div id="lobby-chat-log" class="lobby-chat-log"></div>
+          <div class="lobby-chat-input-row">
+            <input id="lobby-chat-input" class="text-input chat-input" type="text" maxlength="140" placeholder="Sapa pemain lain di room..." autocomplete="off" />
+            <button id="btn-lobby-chat-send" class="btn btn-secondary btn-sm" type="button">Kirim</button>
+          </div>
+        </div>
+
+        <div class="lobby-footer">
+          <button id="btn-toggle-ready" class="btn btn-secondary btn-lg">Siap</button>
+          <button id="btn-start-match" class="btn btn-primary btn-lg hidden">Mulai Match</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- In-Game HUD -->
+    <section id="screen-hud" class="screen hidden pointer-none">
+      <div class="hud-top">
+        <div class="hud-block hud-objective">
+          <div id="hud-round-title" class="hud-round-title">Ronde 1 · Sky Dash</div>
+          <div id="hud-round-sub" class="hud-round-sub">Capai garis finis</div>
+        </div>
+
+        <div class="hud-block hud-timer mono" id="hud-timer">01:15</div>
+
+        <div class="hud-right-group">
+          <div class="hud-block hud-counter">
+            <span id="hud-counter-label">Lolos</span>
+            <strong id="hud-counter-value" class="mono">0 / 5</strong>
+          </div>
+          <div class="hud-block hud-ping mono" id="hud-ping">-- ms</div>
+          <button id="btn-hud-save-pause" class="hud-icon-btn pointer-auto hidden" aria-label="Simpan sementara & jeda" title="Simpan & Jeda ke Menu">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </button>
+          <button id="btn-hud-settings" class="hud-icon-btn pointer-auto" aria-label="Pengaturan" title="Pengaturan">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button id="btn-hud-mute" class="hud-icon-btn pointer-auto" aria-label="Toggle audio"></button>
+          <button id="btn-hud-exit" class="hud-icon-btn pointer-auto" aria-label="Keluar ke menu">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Special Mode HUD Pill (Red Light / Chaser Wall / Kart Speed + Nitro) -->
+      <div id="hud-special-pill" class="hud-special-pill hidden"></div>
+
+      <!-- Broadcast-Style Arena Transition Banner -->
+      <div id="hud-arena-banner" class="arena-banner hidden">
+        <div class="arena-banner-accent"></div>
+        <div id="arena-banner-kicker" class="arena-banner-kicker">Ronde 1 · Balapan rintangan</div>
+        <div id="arena-banner-name" class="arena-banner-name">Sky Dash</div>
+        <div id="arena-banner-desc" class="arena-banner-desc">Lewati rintangan dan capai garis finis</div>
+        <div class="arena-banner-bar"><span></span></div>
+      </div>
+
+      <div id="hud-countdown" class="hud-center-banner hidden">3</div>
+      <div id="hud-status-banner" class="hud-status-banner hidden">Lolos</div>
+
+      <div id="hud-spectator-bar" class="spectator-bar hidden pointer-auto">
+        <span>Spectator · <strong id="spectator-target-name">-</strong></span>
+        <button id="btn-spectator-next" class="btn btn-amber btn-sm">
+          Berikutnya
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Mobile Touch Controls (auto-hidden on PC) -->
+      <div id="touch-controls" class="touch-controls hidden pointer-auto">
+        <div id="touch-joystick-base" class="joystick-base">
+          <div id="touch-joystick-knob" class="joystick-knob"></div>
+        </div>
+        <div class="touch-buttons">
+          <button id="btn-touch-dive" class="touch-btn touch-btn-dive">DIVE</button>
+          <button id="btn-touch-jump" class="touch-btn touch-btn-jump">JUMP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Podium / Victory -->
+    <section id="screen-podium" class="screen hidden">
+      <div class="podium-overlay">
+        <div class="podium-header">
+          <div class="podium-badge">Juara Match</div>
+          <h2 id="podium-winner-name" class="podium-winner-name">Player</h2>
+        </div>
+
+        <div class="podium-standings-card">
+          <div id="podium-rewards-bar" class="podium-rewards-bar">
+            <div class="podium-rewards-title">Hadiah Match</div>
+            <div class="podium-rewards-chips">
+              <span class="reward-chip reward-points">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b"/><circle cx="12" cy="12" r="7" fill="#fde047"/><path d="M12 7.5 13.4 10.6 16.7 11 14.2 13.2 14.9 16.5 12 14.8 9.1 16.5 9.8 13.2 7.3 11 10.6 10.6Z" fill="#b45309"/></svg>
+                <strong id="podium-points-earned" class="mono">+40 Poin</strong>
+              </span>
+              <span id="podium-crown-reward" class="reward-chip reward-crown hidden">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                <strong class="mono">+1 Mahkota</strong>
+              </span>
+            </div>
+          </div>
+          <h3>Peringkat akhir</h3>
+          <div id="podium-standings-list" class="standings-list"></div>
+          <div class="podium-actions">
+            <button id="btn-play-again" class="btn btn-emerald btn-lg">Main Lagi</button>
+            <button id="btn-podium-menu" class="btn btn-sky btn-lg">Menu Utama</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multiplayer & Room Browser Modal -->
+    <div id="modal-party" class="modal-backdrop hidden">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-header">
+          <div>
+            <h3>Multiplayer Online</h3>
+            <p class="modal-sub">Gabung room pemain lain atau buat room sendiri untuk main bersama</p>
+          </div>
+          <button id="btn-party-close" class="modal-close-btn" aria-label="Tutup">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="modal-body multiplayer-modal-body">
+          <!-- Active Public Rooms Browser -->
+          <div class="room-browser-section">
+            <div class="setting-row-head">
+              <div>
+                <div class="setting-title">Room Publik Aktif</div>
+                <div class="setting-desc">Klik Gabung untuk langsung bermain bersama orang lain</div>
+              </div>
+              <button id="btn-refresh-rooms" class="btn btn-secondary btn-sm" type="button">Segarkan</button>
+            </div>
+            <div id="public-room-list" class="public-room-list"></div>
+          </div>
+
+          <div class="section-rule"><span>Buat room baru</span></div>
+
+          <div class="party-create-row">
+            <div class="segmented-group party-vis-toggle">
+              <button type="button" id="btn-vis-public" class="seg-btn active">Publik</button>
+              <button type="button" id="btn-vis-private" class="seg-btn">Privat</button>
+            </div>
+            <button id="btn-create-room" class="btn btn-primary">Buat Room</button>
+          </div>
+
+          <div id="party-bot-row" class="party-bot-row hidden">
+            <div class="lobby-bot-meta">
+              <span>Opsi Bot Room Privat</span>
+              <small>Pilih main bareng teman saja atau ditambah AI bot</small>
+            </div>
+            <div class="segmented-group party-vis-toggle">
+              <button type="button" id="btn-party-bot-on" class="seg-btn active">Pakai Bot</button>
+              <button type="button" id="btn-party-bot-off" class="seg-btn">Tanpa Bot</button>
+            </div>
+          </div>
+
+          <div class="section-rule"><span>Atau gabung pakai kode room</span></div>
+
+          <div class="party-join-row">
+            <input id="room-code-input" class="text-input code-input" type="text" maxlength="6" placeholder="KODE" autocomplete="off" />
+            <button id="btn-join-room" class="btn btn-emerald">Gabung</button>
+          </div>
+
+          <div id="party-error" class="error-banner hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile & Achievements Modal -->
+    <div id="modal-profile" class="modal-backdrop hidden">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-header">
+          <div>
+            <h3>Profil & Pencapaian</h3>
+            <p class="modal-sub">Edit identitas pemain, gelar, bingkai avatar, dan achievement</p>
+          </div>
+          <button id="btn-profile-close" class="modal-close-btn" aria-label="Tutup">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="profile-tabs" role="tablist">
+          <button class="profile-tab-btn active" data-profile-tab="profile">Edit Profil</button>
+          <button class="profile-tab-btn" data-profile-tab="achievements">Achievement</button>
+        </div>
+
+        <div id="profile-modal-content" class="settings-body"></div>
+
+        <div class="modal-footer">
+          <span class="modal-sub">Tersimpan otomatis di perangkat Anda</span>
+          <button id="btn-profile-done" class="btn btn-primary">Selesai</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Expressive Emote Bar (Active in Playable Lobby Plaza & In-Game) -->
+    <div id="emote-bar" class="emote-bar hidden pointer-auto" role="toolbar" aria-label="Emote karakter">
+      <button type="button" class="emote-btn" data-emote="wave" style="--emote-color: #38bdf8" title="Sapa (Tombol 1)">
+        <span class="emote-key mono">1</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        <span class="emote-label">Sapa</span>
+      </button>
+      <button type="button" class="emote-btn" data-emote="taunt" style="--emote-color: #ff6b00" title="Ejek (Tombol 2)">
+        <span class="emote-key mono">2</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M8 9h2"/><path d="M14 9h2"/><path d="M12 16v3a1.5 1.5 0 0 1-3 0v-2"/></svg>
+        <span class="emote-label">Ejek</span>
+      </button>
+      <button type="button" class="emote-btn" data-emote="dance" style="--emote-color: #a855f7" title="Joget (Tombol 3)">
+        <span class="emote-key mono">3</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span class="emote-label">Joget</span>
+      </button>
+      <button type="button" class="emote-btn" data-emote="flex" style="--emote-color: #facc15" title="Pamer (Tombol 4)">
+        <span class="emote-key mono">4</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span class="emote-label">Pamer</span>
+      </button>
+      <button type="button" class="emote-btn" data-emote="cry" style="--emote-color: #60a5fa" title="Nangis (Tombol 5)">
+        <span class="emote-key mono">5</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        <span class="emote-label">Nangis</span>
+      </button>
+      <button type="button" class="emote-btn" data-emote="clap" style="--emote-color: #10b981" title="Apresiasi (Tombol 6)">
+        <span class="emote-key mono">6</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+        <span class="emote-label">Keren</span>
+      </button>
+    </div>
+
+    <!-- 10-Arena Map Picker Modal (Host Playlist & Solo Selector) -->
+    <div id="modal-map-picker" class="modal-backdrop hidden">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-header">
+          <div>
+            <h3 id="map-picker-title">Pilih Playlist Arena (10 Game)</h3>
+            <p id="map-picker-sub" class="modal-sub">Pilih arena favorit Anda sesuai urutan ronde</p>
+          </div>
+          <button id="btn-map-picker-close" class="modal-close-btn" aria-label="Tutup">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="map-picker-toolbar">
+          <div class="map-filter-tabs" role="tablist">
+            <button type="button" class="map-filter-btn active" data-map-filter="all">Semua (10)</button>
+            <button type="button" class="map-filter-btn" data-map-filter="race">Balapan (6)</button>
+            <button type="button" class="map-filter-btn" data-map-filter="survival">Survival (4)</button>
+          </div>
+          <span id="map-picker-counter" class="setting-value mono">Terpilih: 3 / 3</span>
+        </div>
+
+        <div id="map-picker-grid" class="map-picker-grid"></div>
+
+        <div class="modal-footer">
+          <button id="btn-map-picker-random" type="button" class="btn btn-amber">Acak Pilihan</button>
+          <button id="btn-map-picker-confirm" type="button" class="btn btn-primary">Simpan Playlist</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h3>Pengaturan</h3>
+            <p class="modal-sub">Audio, kualitas grafik, dan kontrol permainan</p>
+          </div>
+          <button id="btn-settings-close" class="modal-close-btn" aria-label="Tutup">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="settings-tabs" role="tablist">
+          <button class="settings-tab-btn active" data-settings-tab="audio">Audio</button>
+          <button class="settings-tab-btn" data-settings-tab="graphics">Grafik</button>
+          <button class="settings-tab-btn" data-settings-tab="controls">Kontrol</button>
+          <button class="settings-tab-btn" data-settings-tab="match">Durasi</button>
+        </div>
+
+        <div id="settings-content" class="settings-body"></div>
+
+        <div class="modal-footer">
+          <button id="btn-settings-reset" class="btn btn-quiet">Reset default</button>
+          <button id="btn-settings-done" class="btn btn-primary">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
