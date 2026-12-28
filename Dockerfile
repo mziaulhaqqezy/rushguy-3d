@@ -9,6 +9,7 @@ COPY . .
 RUN npm run build
 
 ENV NODE_ENV=production
-EXPOSE 3001
+ENV PORT=7860
+EXPOSE 7860
 
 CMD ["npm", "start"]
