@@ -55,6 +55,13 @@ export class NetworkClient {
   public connect(): void {
     if (this.socket) return;
 
+    // On static hosts (e.g. GitHub Pages), skip WebSocket spam and enter instant offline play mode
+    if (window.location.hostname.endsWith('github.io')) {
+      this.connected = false;
+      this.handlers.onDisconnect();
+      return;
+    }
+
     this.socket = io('/', {
       transports: ['websocket', 'polling'],
       reconnectionAttempts: 12,

@@ -1056,7 +1056,14 @@ class TumbleRushApp {
         this.startSoloPractice();
       } else {
         if (!this.network.quickPlay(this.buildIdentityPayload(), this.buildRoomConfigPayload(true))) {
-          this.showMenuError('Server belum terhubung. Pilih Latihan Solo atau cek server');
+          // Seamless offline fallback (e.g. GitHub Pages 24/7): pick a random arena from all 10 games!
+          const randomMap = MAP_CATALOG_META[Math.floor(Math.random() * MAP_CATALOG_META.length)];
+          if (randomMap) {
+            this.settings = { ...this.settings, soloMapId: randomMap.id };
+            saveSettings(this.settings);
+            this.syncSoloModeLabels();
+          }
+          this.startSoloPractice();
         }
       }
     });
